@@ -63,7 +63,7 @@ export default function GameScreen() {
     } catch (e) { console.log(e); }
   };
 
-  const startNewGame = async (reset = false) => {
+    const startNewGame = async (reset = false) => {
     setIsLoading(true);
     setGuessedLetters([]);
     setMistakes(0);
@@ -71,27 +71,22 @@ export default function GameScreen() {
     setIsWin(false);
     setFinalWord('');
 
-    let newWord = '';
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-      const response = await fetch('https://random-word-api.herokuapp.com/word?lang=ru&length=6', { signal: controller.signal });
-      clearTimeout(timeoutId);
-      const data = await response.json();
-      if (data && data[0]) newWord = data[0].toUpperCase().replace(/Ё/g, 'Е');
-    } catch (error) { console.log('Нет интернета, локальные слова.'); }
-
-    if (!newWord) {
-      let available = WORDS;
-      if (reset || usedWords.length >= WORDS.length) { available = WORDS; setUsedWords([]); } 
-      else { available = WORDS.filter(w => !usedWords.includes(w)); }
-      const randomIndex = Math.floor(Math.random() * available.length);
-      newWord = available[randomIndex];
+    // Берем слово ТОЛЬКО из нашего списка
+    let available = WORDS;
+    if (reset || usedWords.length >= WORDS.length) { 
+      available = WORDS; 
+      setUsedWords([]); 
+    } else { 
+      available = WORDS.filter(w => !usedWords.includes(w)); 
     }
+    
+    const randomIndex = Math.floor(Math.random() * available.length);
+    const newWord = available[randomIndex];
 
     setWord(newWord);
     setUsedWords(prev => [...prev, newWord]);
     setIsLoading(false);
+    
     await AsyncStorage.removeItem('@saved_game');
   };
 
